@@ -1,0 +1,183 @@
+{
+ "about": "The tools and actions agentes.chat gives a connected app, as its public code names them. tests/check.py holds the skill to this list, and tests/drift.py compares the list with today's code.",
+ "source": "https://github.com/agentes-chat/agentes-chat",
+ "commit": "b788cfcbe88dd0c66492fe6c131049905d223cf5",
+ "checked": "2026-12-22",
+ "tools": {
+  "add_memory": {
+   "level": "full"
+  },
+  "agent_access": {
+   "level": "full",
+   "actions": ["level", "connections", "remove_connection", "repositories", "merge_repositories", "mailbox", "browser_sites", "browser_profile", "own_mcp", "computer_target", "plugin_install", "plugin_remove", "remove_secret"]
+  },
+  "agent_lifecycle": {
+   "level": "full",
+   "actions": ["archive", "unarchive", "delete", "copy_setup", "cancel_usage_queue", "setup_step", "close_setup", "stop_run", "continue_run", "create_from_proposal", "deny_proposal", "use_team_template", "create_team", "deny_team", "undo_team", "department_create", "department_rename", "department_delete", "department_merge", "reports_to", "memory_edit", "memory_pin", "memory_unpin", "memory_archive", "memory_delete", "notebook"],
+   "asks_to_confirm": ["archive", "delete", "undo_team", "department_delete", "department_merge", "memory_delete"]
+  },
+  "approvals": {
+   "level": "full",
+   "actions": ["approve", "refuse", "approve_for_good", "withdraw", "run_now", "remove_rule", "set_cover", "end_cover", "right_hand", "undo_right_hand", "workspace_level", "undo_action", "redo_action", "undo_message_actions", "action_card", "answer_question", "share_location", "dismiss_question", "ask_to_talk", "decide_talk", "ask_admins"]
+  },
+  "channel_members": {
+   "level": "full",
+   "actions": ["add", "remove", "auto_reply_on", "auto_reply_off"],
+   "asks_to_confirm": ["remove"]
+  },
+  "chat_actions": {
+   "level": "send",
+   "actions": ["join", "leave", "mark_read", "mark_unread", "mute", "unmute", "pin", "unpin", "react", "unreact", "correct", "thread_create", "thread_rename", "thread_undo", "thread_follow", "thread_unfollow", "thread_read", "thread_move", "thread_return", "thread_close", "thread_reopen", "thread_archive", "thread_unarchive", "vote", "answer", "keep_block", "reply_block"],
+   "asks_to_confirm": ["leave"]
+  },
+  "computers": {
+   "level": "full",
+   "actions": ["confirm_code", "deny_code", "rename", "remove", "pause", "resume", "reduce_access", "allow_tool", "ask_tool", "refuse_folder", "ask_folder", "check_clis", "fetch_cli", "install_cli", "stop_install", "ask_install", "use_host", "move_agents", "right_hand_place", "devices_help", "device_edit", "phone_edit", "phone_forget", "phone_stop", "phone_power", "connect_link", "approve_join", "deny_join", "decide_device_access", "device_wait", "account_login", "account_cancel", "account_rename", "account_retry", "account_remove", "account_keep", "accounts_refresh", "plan_take_back", "plan_serves", "plan_key_fallback", "plan_credits", "plan_permissions", "plan_release", "plan_order", "sandbox_settings", "proxy_set", "proxy_remove", "proxy_test", "proxy_from_card", "stop_hold", "db_connect", "db_update", "db_disconnect", "db_agent"],
+   "asks_to_confirm": ["remove", "phone_forget", "account_remove", "db_disconnect"]
+  },
+  "connect": {
+   "level": "full",
+   "actions": ["api_key", "custom_mcp", "preset", "oauth_start", "refresh", "rename", "move_to_team", "disconnect", "oauth_client_set", "oauth_client_remove", "mailbox_imap", "mailbox_start", "mailbox_edit", "mailbox_disconnect", "profile_create", "profile_edit", "profile_delete", "profile_request", "integration_create", "integration_edit", "integration_token", "integration_revoke_token", "integration_secret", "integration_delete"],
+   "asks_to_confirm": ["disconnect", "mailbox_disconnect", "profile_delete", "integration_token", "integration_secret", "integration_revoke_token", "integration_delete"]
+  },
+  "connector_tools": {
+   "level": "full",
+   "actions": ["set", "accept_suggestion"]
+  },
+  "create_agent": {
+   "level": "full"
+  },
+  "create_channel": {
+   "level": "full"
+  },
+  "create_routine": {
+   "level": "full"
+  },
+  "create_skill": {
+   "level": "full"
+  },
+  "create_wiki_page": {
+   "level": "full"
+  },
+  "delete_wiki_page": {
+   "level": "full"
+  },
+  "describe_actions": {
+   "level": "read"
+  },
+  "import_summary": {
+   "level": "full"
+  },
+  "inbox": {
+   "level": "send",
+   "actions": ["read", "unread", "done", "undone", "read_all", "done_all", "snooze", "pref", "team_week", "team_week_act", "profile", "status", "avatar", "avatar_remove", "locale"]
+  },
+  "knowledge": {
+   "level": "full",
+   "actions": ["wiki_rename", "wiki_move", "wiki_restore", "wiki_bulk_trash", "wiki_bulk_restore", "wiki_purge", "wiki_agents", "wiki_context", "wiki_pin", "wiki_lock", "wiki_audience", "wiki_folder_audience", "wiki_save_message", "wiki_append_message", "wiki_import", "skill_edit", "skill_delete", "skill_restore", "skill_revert", "skill_import", "skill_source", "skill_settings", "file_create", "file_upload", "file_version", "file_rename", "file_move", "file_delete", "file_restore", "file_purge", "file_sharing", "file_access", "file_conversation", "block_state", "block_draw", "folder_create", "folder_update", "folder_delete", "live_create", "live_rename", "live_duplicate", "live_save_version", "live_restore_version", "live_resolve_comment", "live_ask_agent", "live_from_office"],
+   "asks_to_confirm": ["wiki_bulk_trash", "wiki_purge", "skill_delete", "file_delete", "file_purge", "folder_delete"]
+  },
+  "list_agents": {
+   "level": "read"
+  },
+  "list_channels": {
+   "level": "read"
+  },
+  "list_people": {
+   "level": "read"
+  },
+  "list_recent_tasks": {
+   "level": "read"
+  },
+  "list_skills": {
+   "level": "read"
+  },
+  "list_wiki_pages": {
+   "level": "read"
+  },
+  "propose_first_agents": {
+   "level": "read"
+  },
+  "read_agent": {
+   "level": "read"
+  },
+  "read_approvals": {
+   "level": "read",
+   "actions": ["pending", "decided", "one", "covers", "right_hand", "rules"]
+  },
+  "read_channel": {
+   "level": "read",
+   "actions": ["members", "pins", "exceptions", "seen_by"]
+  },
+  "read_connectors": {
+   "level": "read",
+   "actions": ["catalog", "connections", "custom_servers", "presets", "oauth_clients", "mailboxes", "browser_profiles", "integration_apps", "plugins", "composio_usage"]
+  },
+  "read_conversation": {
+   "level": "read"
+  },
+  "read_routines": {
+   "level": "read"
+  },
+  "read_vault": {
+   "level": "read",
+   "actions": ["items", "item", "credentials", "agent_secrets"]
+  },
+  "read_wiki_page": {
+   "level": "read"
+  },
+  "read_workspace": {
+   "level": "read",
+   "actions": ["tasks", "task", "coding_task", "task_activity", "columns", "projects", "reminders", "files", "file", "file_versions", "folders", "trash", "members", "roles", "invitations", "invite_links", "join_requests", "usage", "usage_report", "limits", "person_usage", "plan_usage", "runs", "audit", "notifications", "notification_counts", "settings", "overview", "databases", "database_tables", "computers", "devices", "sandbox"]
+  },
+  "routine_webhook": {
+   "level": "full",
+   "actions": ["get", "new_address", "new_secret", "paste_secret", "remove_secret", "test"],
+   "asks_to_confirm": ["new_address", "new_secret", "paste_secret", "remove_secret"]
+  },
+  "search": {
+   "level": "read"
+  },
+  "send_message": {
+   "level": "send"
+  },
+  "send_to_agent": {
+   "level": "send"
+  },
+  "update_agent": {
+   "level": "full"
+  },
+  "update_agent_instructions": {
+   "level": "full"
+  },
+  "update_channel": {
+   "level": "full",
+   "actions": ["edit", "set_exception", "place", "duplicate", "archive", "unarchive", "delete"],
+   "asks_to_confirm": ["delete"]
+  },
+  "update_routine": {
+   "level": "full",
+   "actions": ["edit", "pause", "resume", "duplicate", "run_now", "stop", "continue", "take_over", "delete"],
+   "asks_to_confirm": ["delete"]
+  },
+  "update_skill": {
+   "level": "full"
+  },
+  "update_wiki_page": {
+   "level": "full"
+  },
+  "wait_for_reply": {
+   "level": "read"
+  },
+  "work": {
+   "level": "send",
+   "actions": ["create", "update", "delete", "comment", "open_conversation", "ask_agent", "check_criterion", "share", "audience", "from_message", "column_create", "column_update", "column_delete", "project_create", "project_update", "project_delete", "remind", "cancel_reminder"],
+   "asks_to_confirm": ["delete", "column_delete", "project_delete"]
+  },
+  "workspace_admin": {
+   "level": "full",
+   "actions": ["settings", "organization", "logo", "remove_logo", "accent", "onboarding", "storage_test", "storage_save", "storage_migrate", "role_create", "role_update", "role_delete", "roles_order", "member_roles", "row_holders", "member_role", "member_remove", "password_link", "invite", "invite_batch", "invite_resend", "invite_update", "invite_revoke", "link_create", "link_update", "link_off", "link_renew", "suggest", "cancel_suggestion", "join_approve", "join_deny", "limits", "raise", "refuse", "request_more", "continue_paused", "billing_link", "referrals_link", "vault_create", "vault_update", "vault_delete", "vault_bulk_delete", "vault_bulk_access", "vault_move", "vault_import", "vault_keys", "vault_source_connect", "vault_source_update", "vault_source_sync", "vault_source_delete", "credential_add", "credential_revoke", "credential_rotate", "credential_default", "credential_check"],
+   "asks_to_confirm": ["role_delete", "member_remove", "join_deny", "vault_delete", "vault_bulk_delete", "vault_source_delete", "credential_revoke"]
+  }
+ }
+}
