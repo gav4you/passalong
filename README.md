@@ -26,7 +26,7 @@ This is an independent, unofficial plugin. It is not made, endorsed or supported
 
 1. Install the plugin.
 2. Connect agentes.chat yourself. In Claude, open Customize > Connectors > Add custom connector, and paste `https://app.agentes.chat/mcp`. If you host agentes.chat yourself, paste your own server's address followed by `/mcp` instead. For Claude on web, desktop or phone, that server must be reachable from the internet over https. A private one works with Claude Code on a computer that can reach it.
-3. Sign in and choose an access level. Read is enough to look things up, and Send lets Claude hand out tasks. Full access lets Claude do nearly everything you can do in the workspace, and never more than your own role allows. You can change the level at any time by connecting again.
+3. Sign in and choose an access level. Read is enough to look things up, and Send lets Claude hand out tasks. Full access lets Claude do nearly everything you can do in the workspace, and never more than your own role allows. To raise the level later, connect again. To lower it, disconnect first under Settings > AI apps in agentes.chat, then connect again.
 
 You need an agentes.chat account. On a self-hosted server older than 0.1.30, Claude can give tasks to agents, create agents, routines and skills, and edit agents and skills, but do little else. The plugin includes no connector of its own.
 

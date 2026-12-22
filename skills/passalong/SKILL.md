@@ -124,7 +124,7 @@ The same applies in the other direction. With full access, agentes.chat counts w
 
 | Setting | What to know |
 | --- | --- |
-| One connection of an agent | Use `level`, not `connections`. `none` takes it away, except another person's personal connection, which only `remove_connection` takes off the agent. To give one repository, set `repositories` first and `level` second. |
+| One connection of an agent | Use `level`, not `connections`. `none` takes it away, except another person's personal connection, which only `remove_connection` takes off the agent. To give one repository, set `repositories` first and `level` second. `level` also clears any tools blocked or allowed one by one on that connection (`deny:` and `tool:` lines in `read_agent`'s `scopes`), so if there are any, say so and ask first. |
 | `repositories`, `browser_sites` | An empty list means **every** repository or site. |
 | `merge_repositories` | An empty list means none, so the agent asks before each merge, unless it never asks (`approvals_level`) or merges were approved for good. |
 | `mailbox` | Empty `folders`, `senders` or `recipients` means no limit. |
@@ -255,7 +255,7 @@ A routine can start on a schedule, once, on an event, on an email, or from a web
 | Computers | `computers` | **confirm_code**, deny_code, rename, **remove**, pause, resume, reduce_access, **allow_tool**, ask_tool, refuse_folder, ask_folder, **use_host**, **move_agents**, right_hand_place, stop_hold |
 | Programs on them | `computers` | check_clis, fetch_cli, **install_cli**, stop_install, ask_install |
 | Devices and phones | `computers` | devices_help, **device_edit** and **phone_edit** (who can use them), **phone_forget**, phone_stop, **phone_power**, **connect_link**, **approve_join**, deny_join, **decide_device_access**, device_wait |
-| AI accounts | `computers` | `account_*`: **login**, cancel, rename, retry, **remove**, keep. accounts_refresh |
+| AI accounts | `computers` | `account_*`: **login**, cancel, rename, retry, **remove**, **keep** (it can move agents to another sign-in). accounts_refresh |
 | AI plans | `computers` | `plan_*`: **take_back** (without `agent`, from every agent someone else put on it), **serves**, **key_fallback**, **credits**, **permissions**, **release**, order. An agent that loses a plan, through `plan_take_back`, `plan_release` or a narrower `plan_serves` or `plan_permissions`, may run on the paid API |
 | Sandbox and proxy | `computers` | **sandbox_settings**. `proxy_*`: **set**, **remove** (both cover the whole workspace without `machine_id`), test, **from_card** |
 | Databases, read-only | `computers` | `db_*`: **connect**, **update**, **disconnect**, **agent** |
