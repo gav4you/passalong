@@ -30,7 +30,7 @@ Your access never exceeds the person's own. Within a level, their role in the wo
 | Address for Claude | `https://app.agentes.chat/mcp` | the server's own address followed by `/mcp` |
 | Version | the newest, numbered by date (2026.12.22.3) | what its owner last installed, numbered 0.1.33, so tools may be missing |
 | Who can open links | people in the workspace who may see what the link opens | the same people, and often only from the same private network |
-| Invitations | sent by email | email may be off, and only `invite` and `join_approve` say so (`emailed`). Give the person every link that `invite` and `invite_batch` return, because each is shown once. `invite_resend` and `join_approve` return none, so the person copies it in agentes.chat, under Settings > Members > Invitations |
+| Invitations | sent by email | email may be off, and only `invite` and `join_approve` say so (`emailed`). Give the person every link that `invite` and `invite_batch` return, because each is shown once. `invite_resend` and `join_approve` return none, so the person copies it in agentes.chat, in the settings under People > Invitations |
 | Plan and payment | `billing_link` opens the billing page | usually no billing, so `billing_link` is refused |
 | Updates, backups, server settings | agentes.chat's team | whoever runs the server, outside this connector |
 
@@ -52,7 +52,7 @@ Leave out passwords, keys and private details that the task doesn't need. The co
 | Status | What to do |
 | --- | --- |
 | `done` | Report what the agent said, with the link. If you didn't check a claim, present it as the agent's answer. |
-| `still_running` | Call `wait_for_reply` with the same `task_id`. Don't send the task again: that starts a second one. |
+| `still_running` | Call `wait_for_reply` with the same `task_id`. Don't send the task again: it can start a second one. |
 | `waiting_input` | The agent asked something. If the person already told you, answer as section 4 says, otherwise ask them. If it wants a key or password, the person gives it in agentes.chat, not here. |
 | `waiting_approval` | The agent wants permission for an action. See section 5. |
 | `no_run` | The agent you asked didn't start, but the message was posted. In a channel, it is probably not a member, and another agent may have taken the message, so look with `read_conversation` first. Then tell the person, and offer to ask it privately or to add it (`channel_members`, full access; it will then also answer messages that don't mention it, unless you turn that off). Asking again needs a new key. |
@@ -113,7 +113,7 @@ The same applies in the other direction. With full access, agentes.chat counts w
 
 - Find the action in section 8. For `work`, `knowledge`, `workspace_admin`, `computers` and `inbox`, call `describe_actions` with the tool's name to get the exact fields, and put them inside the call's `fields` object. The other tools list theirs.
 - Send an `idempotency_key` wherever the tool lists one, because many actions are refused without it. `create_wiki_page` takes none. Make up a new key for each action, and use it again only to repeat that same call. `repeated: true` in the answer means it was done earlier and nothing happened this time.
-- Read the item you are about to change first, so you change what is really there. You don't need a survey of the whole workspace. Creating an agent, channel, routine, skill or wiki page under a name that is taken returns `existing: true` with the one that was there, so say that instead of reporting it as created. The exception is a repeat with the same key: then `existing: true` can mean your first call worked, so read the item and check.
+- Read the item you are about to change first, so you change what is really there. You don't need a survey of the whole workspace. Creating an agent, channel, skill or wiki page under a name that is taken, or a routine under a name the same agent already uses, returns `existing: true` with the one that was there, so say that instead of reporting it as created. The exception is a repeat with the same key: then `existing: true` can mean your first call worked, so read the item and check.
 - Send back the version you read: `expected_version` for an agent's instructions, `base_version` for a wiki page, `version` for a skill. If the call is refused because the item changed since, read it again and merge: someone else's edit is in there.
 - Use only ids you have read. If you can't find the one you need, say so instead of guessing.
 - Before you create an agent or a routine, state its job, its access, where it posts, when it runs and its budget. It keeps working, and costing, after this conversation ends.
@@ -124,16 +124,16 @@ The same applies in the other direction. With full access, agentes.chat counts w
 
 | Setting | What to know |
 | --- | --- |
-| One connection of an agent | Use `level`, not `connections`. `none` takes it away. To give one repository, set `repositories` first and `level` second. |
+| One connection of an agent | Use `level`, not `connections`. `none` takes it away, except another person's personal connection, which only `remove_connection` takes off the agent. To give one repository, set `repositories` first and `level` second. |
 | `repositories`, `browser_sites` | An empty list means **every** repository or site. |
 | `merge_repositories` | An empty list means none, so the agent asks before each merge, unless it never asks (`approvals_level`) or merges were approved for good. |
 | `mailbox` | Empty `folders`, `senders` or `recipients` means no limit. |
-| `db_agent` | It replaces all of an agent's rules for a database, and no tool shows the current ones. Get the complete rules from the person, or let them change it in agentes.chat. Empty `tables` or missing `databases` allows all of them, and a column missing from `hiddenColumns` becomes readable. |
+| `db_agent` | It replaces all of an agent's rules for a database, and no tool shows the current ones (at most, `read_workspace` with `audit` shows a recent change). Get the complete rules from the person, or let them change it in agentes.chat. Empty `tables` or missing `databases` allows all of them, and a column missing from `hiddenColumns` becomes readable. |
 | Who can talk to an agent | Send `audience: "people"` with both lists, `audience_user_ids` and `audience_role_ids`. The ids alone leave an agent that is open to everyone open, and a list you leave out keeps its old entries. |
 | `wiki_agents`, `wiki_audience`, `wiki_folder_audience` | A missing or null list of readers or editors can mean everyone. Send every list. |
 | `wiki_purge` | Always send `slugs`. Without them, the whole trash is deleted for good. |
 | `slugs` in `wiki_agents`, `wiki_purge`, `wiki_bulk_trash`, `wiki_bulk_restore` | Despite the name, it takes page ids (`id` in `list_wiki_pages`). A real slug is ignored without an error, so check the count in the answer. Pages already in the trash aren't in that list: use the `id` that `delete_wiki_page` returned, or let the person do it in agentes.chat. |
-| `row_holders`, `limits` | Every role or person you leave out loses that permission or their own limit. |
+| `row_holders`, `limits` | A role or person you leave out loses that permission or their own limit, apart from administrator roles and roles above the person's own. |
 | Amounts in `limits` | `read_workspace` shows billionths of a dollar and the action takes dollars, so divide by 1,000,000,000 first. Sent back as they are, they remove every limit in practice. |
 | `mailbox_edit` | `off_actions` and `ask_actions` replace the old lists. An empty one turns actions back on, or stops the asking. |
 | A task's `criteria` | Sending them clears the ticks. |
@@ -173,7 +173,7 @@ Before you delete something, look at what depends on it. A channel, for example,
 | Channels and direct messages, then a channel's members, pins, exceptions, seen_by | `list_channels`, `read_channel` |
 | People, their roles | `list_people` |
 | Messages, a task's reply, tasks in progress | `read_conversation`, `wait_for_reply`, `list_recent_tasks` |
-| Anything by topic | `search` |
+| Messages, memories, tasks, files, wiki pages and agent actions, by topic (use the list tools for anything else) | `search` |
 | Wiki pages, their versions and differences | `list_wiki_pages`, `read_wiki_page` |
 | Skills, and one skill's text | `list_skills` |
 | Routines, their runs, how a schedule phrase is understood | `read_routines` |
@@ -285,7 +285,7 @@ Say so and point the person to the app. Don't look for a way around it.
 You can't raise your own level. That is deliberate, so don't try to work around it. When a request needs more:
 
 1. Say which action needs it, and that full access covers nearly everything the person can do there, not only this one action.
-2. The person reconnects agentes.chat in Claude and picks the level on agentes.chat's own page. "Everything you can do" is full access. Self-hosted servers older than 0.1.30 call it "Create and edit agents, routines and skills", and it covers little more than that.
+2. The person reconnects agentes.chat in Claude and picks the level on agentes.chat's own page. "Everything you can do" is full access. Self-hosted servers older than 0.1.30 call it "Create and edit agents, routines and skills", and it covers about that.
 3. Do what they asked, and report it.
 4. If this was a one-time change, suggest going back to **Send**, or disconnecting under Settings > AI apps in agentes.chat.
 
@@ -322,7 +322,7 @@ Be clear about two limits. You answer only while a conversation like this one is
 - **If it is private, there are two ways.** They can keep it private and use Claude Code on a computer that already reaches it. Or they can open it with a public domain or Tailscale Funnel, which puts the sign-in page of the whole server on the internet. That is their decision, so explain it and don't push. The steps are in the server's `SELF_HOSTING.md`.
 - **Behind Cloudflare or another proxy**, bot checks must leave `/mcp`, `/api/oauth/` and `/.well-known/` alone.
 - **Without https**, signing in works only on the server's own computer. From another one, use a personal token in Claude Code.
-- **New enough.** The same `/api/health` page shows the server's version. Every numbered release has the connector. Before 0.1.30 it can give tasks to agents, create and edit agents, routines, channels, skills and memories, and little else, so for the rest of section 8 the server needs 0.1.30 or newer. After an update, new tools appear once they reconnect. While the server restarts, its tools disappear for a few minutes, so wait and try again.
+- **New enough.** The same `/api/health` page shows the server's version. Every numbered release has the connector. Before 0.1.30 it can only read the basics, give tasks to agents, create agents, routines, channels, skills and memories, edit agents and skills, and, from 0.1.16, work with wiki pages. Everything else in section 8 needs 0.1.30 or newer. After an update, new tools appear once they reconnect. While the server restarts, its tools disappear for a few minutes, so wait and try again.
 
 Suggest **Read** for looking things up and **Send** for handing out tasks. Suggest full access only when they want you to change the workspace, because it lets you do nearly everything they can do there.
 
