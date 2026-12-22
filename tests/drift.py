@@ -42,10 +42,15 @@ def tools_in(source):
 
 def main():
     recorded = json.loads((ROOT / "tests" / "connection.json").read_text(encoding="utf-8"))["tools"]
-    today = {}
+    today, called, defined = {}, set(), set()
     for name in FILES:
-        today.update(tools_in(fetch(f"{RAW}{name}.ts")))
-    changes = [f"New tool: {n}" for n in sorted(today.keys() - recorded.keys())]
+        source = fetch(f"{RAW}{name}.ts")
+        today.update(tools_in(source))
+        defined |= set(re.findall(r"export function (register\w+)\(", source))
+        called |= set(re.findall(r"\bregister[A-Z]\w*Tools?\b", source))
+    # A group of tools whose file is not in FILES would go unseen.
+    changes = [f"Tools from a file this check does not read: {n}" for n in sorted(called - defined)]
+    changes += [f"New tool: {n}" for n in sorted(today.keys() - recorded.keys())]
     changes += [f"Tool gone, or its code moved: {n}" for n in sorted(recorded.keys() - today.keys())]
     for name in sorted(today.keys() & recorded.keys()):
         old, new = recorded[name], today[name]

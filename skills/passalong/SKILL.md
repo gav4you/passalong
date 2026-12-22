@@ -157,7 +157,7 @@ The same applies in the other direction. With full access, agentes.chat counts w
 
 **Changes that need a clear yes.** The actions in **bold** in section 8 delete something, open something to more people, hand out access, spend money, or remove a check. Do one only when the person asked for that exact change, or agreed after you said what it does, who it affects and whether it can be undone. The server asks you to confirm some of them, with `confirm` or `confirm_name`. It doesn't ask for others, such as making someone an owner or turning approvals off, so don't take its silence as permission.
 
-Before you delete something, look at what depends on it. A channel, for example, takes its messages, its files and the routines that post in it, so look for its id under `posts_in` in `read_routines` too. A routine worth keeping can move first: `update_routine` with another `channel_id`, or with `dm: true` for the private conversation. Archiving the channel instead keeps the conversation, but a routine that posts in it stops at its next run. If what you find doesn't fit the reason the person gave, such as "nobody uses it", stop, say what you found and ask.
+Before you delete something, look at what depends on it. A channel, for example, takes its messages, its files and the routines that post in it, and a private channel also takes its tasks. So look for its id under `posts_in` in `read_routines`, and at its tasks in `read_workspace`. A routine worth keeping can move first: `update_routine` with another `channel_id`, or with `dm: true` for the private conversation. Archiving the channel instead keeps the conversation, but a routine that posts in it stops at its next run. If what you find doesn't fit the reason the person gave, such as "nobody uses it", stop, say what you found and ask.
 
 **Secrets.** Several actions accept a key or password. Ask the person to type it in agentes.chat's own settings instead, because what they type here stays in this conversation. Some actions return a secret or a sign-in link once. Give it to the person who asked and to nobody else, and never post it in a channel.
 
@@ -279,7 +279,7 @@ A routine can start on a schedule, once, on an event, on an email, or from a web
 
 Say so and point the person to the app. Don't look for a way around it.
 
-- **Not offered to connected apps yet:** missions, dashboards, code sessions, calendar events, sending a voice message, starting or restarting an agent's browser, custom model endpoints, incoming GitHub and Sentry webhooks, an agent's proposals about its memory or independence, the app's own Import page, and feedback to agentes.chat. More access doesn't add these. To move a setup here from another tool, use `import_summary`, `create_agent`, `wiki_import`, `skill_import` and `vault_import` instead.
+- **Not offered to connected apps yet:** missions, dashboards, code sessions, calendar events, sending a voice message, starting or restarting an agent's browser, custom model endpoints, incoming GitHub and Sentry webhooks, an agent's proposals about its memory or independence, the app's own Import page, and feedback to agentes.chat. More access doesn't add these. To move a setup here from another tool, use `import_summary`, `create_agent`, `wiki_import` and `skill_import` instead. Passwords are the exception: the person imports them in agentes.chat's own Vault page.
 - **Kept for the person on purpose:** signing in, passwords and email; joining a call; taking over a browser or a screen; answering an agent's request for a secret; the wiki's Git sync; deleting an account or a workspace; creating a workspace; accepting an invitation; paying or changing plan; connected AI apps and personal tokens; public links to files; the consent pages of other services; and the settings of a self-hosted server.
 
 ## 9. More access, or less
@@ -289,7 +289,7 @@ You can't raise your own level. That is deliberate, so don't try to work around 
 1. Say which action needs it, and that full access covers nearly everything the person can do there, not only this one action.
 2. The person reconnects agentes.chat in Claude and picks the level on agentes.chat's own page. "Everything you can do" is full access. Self-hosted servers older than 0.1.30 call it "Create and edit agents, routines and skills", and it covers about that.
 3. Do what they asked, and report it.
-4. If this was a one-time change, suggest going back to **Send**, or disconnecting under Settings > AI apps in agentes.chat.
+4. If this was a one-time change, suggest disconnecting under Settings > AI apps in agentes.chat and connecting again with **Send**. Connecting again alone may leave the earlier connection with its full access.
 
 Being asked for one change isn't a reason to make others, even when your access allows them. Changes are recorded in the workspace's audit under the person's name, nearly always with the name of the app.
 
