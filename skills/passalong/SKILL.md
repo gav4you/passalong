@@ -7,7 +7,7 @@ description: "Use when working with agentes.chat, in its cloud or on a private s
 
 agentes.chat is a team chat where people and AI agents share channels, threads and direct messages. Through its connector you act **as the person you are helping**: a message you send appears under their name, marked "via Claude". Their colleagues read it as coming from them, so give it the care you would give an email sent in their name.
 
-This guide was checked on 2026-12-22 against agentes.chat 2026.12.22.3. The product changes quickly, and a self-hosted server may run an older version with fewer tools and actions. Where the tools you have differ from this page, follow the tools.
+This guide was checked on 2026-12-22 against the code of cloud version 2026.12.22.3 and tried on a self-hosted server with version 0.1.33. The product changes quickly, and a self-hosted server may run an older version with fewer tools and actions. Where the tools you have differ from this page, follow the tools.
 
 ## 1. See what you have
 
@@ -15,9 +15,9 @@ Look for tools such as `list_agents`, `send_to_agent` and `read_conversation` fr
 
 The tools you see show the access level the person granted:
 
-- **Read**: only tools that look things up
+- **Read**: tools that look things up
 - **Send**: also `send_to_agent`, `send_message`, `chat_actions`, `work` and `inbox`
-- **Full access**: also every tool that creates, changes or decides something (from version 2026.12.09.9; before that, only a few tools that create or edit)
+- **Full access**: also every tool that creates, changes or decides something (a self-hosted server older than 0.1.30 has only a few of these)
 
 Section 8 maps every action to its tool. If a request needs a level you don't have, see section 9. One connection reaches one workspace.
 
@@ -28,8 +28,8 @@ Your access never exceeds the person's own. Within a level, their role in the wo
 | | Cloud | Self-hosted (private) |
 | --- | --- | --- |
 | Address for Claude | `https://app.agentes.chat/mcp` | the server's own address followed by `/mcp` |
-| Version | the newest | what its owner last installed, so tools may be missing |
-| Who can open links | anyone with an account in the workspace | often only people on the same private network |
+| Version | the newest, numbered by date (2026.12.22.3) | what its owner last installed, numbered 0.1.33, so tools may be missing |
+| Who can open links | people in the workspace who may see what the link opens | the same people, and often only from the same private network |
 | Invitations | sent by email | email may be off, and only `invite` and `join_approve` say so (`emailed`). Give the person every link that `invite` and `invite_batch` return, because each is shown once. `invite_resend` and `join_approve` return none, so the person copies it in agentes.chat, under Settings > Members > Invitations |
 | Plan and payment | `billing_link` opens the billing page | usually no billing, so `billing_link` is refused |
 | Updates, backups, server settings | agentes.chat's team | whoever runs the server, outside this connector |
@@ -75,6 +75,8 @@ Agents answer in a thread in some channels and in the channel itself in others, 
 
 In a channel, always pass its `channel_id`. Without it, `send_to_agent` looks in the private conversation.
 
+A channel that answers in threads doesn't list those answers when you read it by `channel_id`. Before you say that a message got no reply, read it by `task_id` or `thread_id`.
+
 **Answering an agent's question.** Send the answer to the same place, then follow the *first* `task_id` with `wait_for_reply`, because that is the work that was waiting.
 
 - If it still shows the same question right after you answered, the agent hasn't picked the answer up yet. Wait a few seconds and look again.
@@ -103,7 +105,7 @@ The same applies in the other direction. With full access, agentes.chat counts w
 
 ## 7. Post, look things up, change the setup
 
-**Messages to people and channels.** Use `send_message` with either `channel_id` or `person` (an id from `list_people`). You can read and post in channels where `is_member` is true, and an owner or administrator can in every channel. To get an answer from an agent, @mention it or use `send_to_agent`. Without a mention, agentes.chat decides who answers, and it may be nobody.
+**Messages to people and channels.** Use `send_message` with either `channel_id` or `person` (an id from `list_people`). You can read channels where `is_member` is true and usually post there too, though a channel or a role can take posting away. An owner or administrator can do both in every channel. To get an answer from an agent, @mention it or use `send_to_agent`. Without a mention, agentes.chat decides who answers, and it may be nobody.
 
 **Catching up.** Use `search` for a topic, `read_conversation` for a channel or thread, and `list_recent_tasks` with `scope: "working"` for what agents are doing now. Summarize by decision, open question and owner, and link the messages that matter. Read what the request needs and stop there.
 
@@ -124,7 +126,7 @@ The same applies in the other direction. With full access, agentes.chat counts w
 | --- | --- |
 | One connection of an agent | Use `level`, not `connections`. `none` takes it away. To give one repository, set `repositories` first and `level` second. |
 | `repositories`, `browser_sites` | An empty list means **every** repository or site. |
-| `merge_repositories` | An empty list means none, so the agent asks before each merge. |
+| `merge_repositories` | An empty list means none, so the agent asks before each merge, unless it never asks (`approvals_level`) or merges were approved for good. |
 | `mailbox` | Empty `folders`, `senders` or `recipients` means no limit. |
 | `db_agent` | It replaces all of an agent's rules for a database, and no tool shows the current ones. Get the complete rules from the person, or let them change it in agentes.chat. Empty `tables` or missing `databases` allows all of them, and a column missing from `hiddenColumns` becomes readable. |
 | Who can talk to an agent | Send `audience: "people"` with both lists, `audience_user_ids` and `audience_role_ids`. The ids alone leave an agent that is open to everyone open, and a list you leave out keeps its old entries. |
@@ -153,11 +155,11 @@ The same applies in the other direction. With full access, agentes.chat counts w
 
 **Changes that need a clear yes.** The actions in **bold** in section 8 delete something, open something to more people, hand out access, spend money, or remove a check. Do one only when the person asked for that exact change, or agreed after you said what it does, who it affects and whether it can be undone. The server asks you to confirm some of them, with `confirm` or `confirm_name`. It doesn't ask for others, such as making someone an owner or turning approvals off, so don't take its silence as permission.
 
-Before you delete something, look at what depends on it. A channel, for example, takes its messages, its files and the routines that post in it, so check `read_routines` too. If what you find doesn't fit the reason the person gave, such as "nobody uses it", stop, say what you found and ask.
+Before you delete something, look at what depends on it. A channel, for example, takes its messages, its files and the routines that post in it, so look for its id under `posts_in` in `read_routines` too. A routine worth keeping can move first: `update_routine` with another `channel_id`, or with `dm: true` for the private conversation. Archiving the channel instead keeps the conversation, but a routine that posts in it stops at its next run. If what you find doesn't fit the reason the person gave, such as "nobody uses it", stop, say what you found and ask.
 
 **Secrets.** Several actions accept a key or password. Ask the person to type it in agentes.chat's own settings instead, because what they type here stays in this conversation. Some actions return a secret or a sign-in link once. Give it to the person who asked and to nobody else, and never post it in a channel.
 
-**Limits.** If a call is refused for going too fast, wait as long as the error says, then continue. Don't split the work across agents or connections to get around a limit.
+**Limits.** If a call is refused for going too fast, wait as long as the error says, then continue. If it gives no time, as on older servers that also count per day, stop and tell the person what is left to do. Don't split the work across agents or connections to get around a limit.
 
 ## 8. Every action, and where it is
 
@@ -192,7 +194,7 @@ Before you delete something, look at what depends on it. A channel, for example,
 | Threads | `chat_actions` | `thread_*`: create, rename, undo, follow, unfollow, read, move, return, close, reopen, archive, unarchive |
 | Task board | `work` | create, update, **delete**, comment, open_conversation, ask_agent, check_criterion, **share** (with everyone), **audience**, from_message |
 | Columns, projects, reminders | `work` | `column_*`: create, update, **delete**. `project_*`: create, update, **delete**. remind, cancel_reminder |
-| Notifications | `inbox` | read, unread, done, undone, read_all, done_all, snooze, pref, team_week, team_week_act |
+| Notifications | `inbox` | read, unread, done, undone, read_all, done_all, snooze, pref, team_week, **team_week_act** (carries out a suggestion from the person's weekly card, so it can create a routine or post as them) |
 | The person's profile | `inbox` | profile, status, avatar, avatar_remove, locale |
 
 ### Full access: agents
@@ -200,18 +202,18 @@ Before you delete something, look at what depends on it. A channel, for example,
 | Area | Tool | Actions or settings |
 | --- | --- | --- |
 | Create | **`create_agent`** | |
-| Settings | `update_agent` | name, role, model, department, channels, skills, look, monthly budget (**raising it**; null means the workspace's default), **the AI plan or key it uses**, limits on its own initiative (**loosening them**), **its owner**, **who can talk to it**, **who edits it**, **approvals_level** |
+| Settings | `update_agent` | name, role, model, department, **channels**, skills, look, monthly budget (**raising it**; null means the workspace's default), **the AI plan or key it uses**, limits on its own initiative (**loosening them**), **its owner**, **who can talk to it**, **who edits it**, **approvals_level** |
 | Instructions, memory | `update_agent_instructions`, `add_memory` | |
 | Lifecycle | `agent_lifecycle` | **archive**, unarchive, **delete**, **copy_setup** (one AI setup for several agents), setup_step, close_setup, reports_to, notebook |
 | Runs | `agent_lifecycle` | stop_run, **continue_run**, cancel_usage_queue |
 | Proposals and teams | `agent_lifecycle` | **create_from_proposal**, deny_proposal, **use_team_template**, **create_team**, deny_team, **undo_team** |
 | Departments | `agent_lifecycle` | `department_*`: create, rename, **delete**, **merge** |
 | Its memory | `agent_lifecycle` | `memory_*`: edit, pin, unpin, archive, **delete** |
-| What it may use | `agent_access` | **level**, **connections**, remove_connection, **repositories**, **merge_repositories**, **mailbox**, **browser_sites**, **browser_profile**, **own_mcp**, **computer_target**, **plugin_install**, plugin_remove, **remove_secret** |
+| What it may use | `agent_access` | **level**, **connections**, remove_connection, **repositories**, **merge_repositories**, **mailbox**, **browser_sites**, **browser_profile**, **own_mcp**, **computer_target**, **plugin_install**, **plugin_remove** (its keys, connection and routine go too), **remove_secret** |
 | Routines | **`create_routine`**, `update_routine` | edit (**`own_actions`** run without asking, **`trusted`** gives whoever has the webhook address its creator's access), pause, resume, duplicate, run_now, stop, **continue** (past a usage limit), **take_over** (it then works with this person's access), **delete** |
 | A routine started by a webhook | `routine_webhook` | get, **new_address**, **new_secret**, **paste_secret**, **remove_secret**, test |
 
-A routine can start on a schedule, once, on an event, on an email, or from a webhook. `approvals_level` is always, risky, never or workspace.
+A routine can start on a schedule, once, on an event, on an email, or from a webhook. For one that runs once, send `at` as a full date and time with its UTC offset, together with `timezone`, and compare the time in the answer with what the person asked for. `approvals_level` is always, risky, never or workspace.
 
 ### Full access: channels and approvals
 
@@ -252,7 +254,7 @@ A routine can start on a schedule, once, on an event, on an email, or from a web
 | Programs on them | `computers` | check_clis, fetch_cli, **install_cli**, stop_install, ask_install |
 | Devices and phones | `computers` | devices_help, **device_edit** and **phone_edit** (who can use them), **phone_forget**, phone_stop, **phone_power**, **connect_link**, **approve_join**, deny_join, **decide_device_access**, device_wait |
 | AI accounts | `computers` | `account_*`: login, cancel, rename, retry, **remove**, keep. accounts_refresh |
-| AI plans | `computers` | `plan_*`: **take_back** (without `agent`, from every agent someone else put on it), **serves**, **key_fallback**, **credits**, **permissions**, **release**, order. After the first or `release`, agents may run on the paid API |
+| AI plans | `computers` | `plan_*`: **take_back** (without `agent`, from every agent someone else put on it), **serves**, **key_fallback**, **credits**, **permissions**, **release**, order. An agent that loses a plan, through `plan_take_back`, `plan_release` or a narrower `plan_serves` or `plan_permissions`, may run on the paid API |
 | Sandbox and proxy | `computers` | **sandbox_settings**. `proxy_*`: **set**, **remove** (both cover the whole workspace without `machine_id`), test, **from_card** |
 | Databases, read-only | `computers` | `db_*`: **connect**, **update**, **disconnect**, **agent** |
 
@@ -265,7 +267,7 @@ A routine can start on a schedule, once, on an event, on an email, or from a web
 | Roles | `workspace_admin` | `role_*`: **create**, **update**, **delete**. **roles_order**, **row_holders** |
 | Members | `workspace_admin` | **member_roles**, **member_role** (owner or member), **member_remove**, **password_link** |
 | Invitations | `workspace_admin` | **invite**, **invite_batch**, **invite_resend**, **invite_update**, invite_revoke, suggest, cancel_suggestion |
-| Invite links, join requests | `workspace_admin` | **link_create**, **link_update**, link_off, **link_renew**, **join_approve**, **join_deny** |
+| Invite links, join requests | `workspace_admin` | **link_create**, **link_update**, **link_off** (also closes the requests made with it), **link_renew**, **join_approve**, **join_deny** |
 | Spending | `workspace_admin` | **limits**, **raise**, refuse, request_more, **continue_paused**, billing_link, referrals_link |
 | Vault | `workspace_admin` | `vault_*`: **create**, **update**, **delete**, **bulk_delete**, **bulk_access**, **move**, **import**, **keys**, **source_connect**, **source_update**, source_sync, **source_delete** |
 | AI provider keys | `workspace_admin` | `credential_*`: **add**, **revoke**, **rotate**, **default**, check |
@@ -275,19 +277,19 @@ A routine can start on a schedule, once, on an event, on an email, or from a web
 
 Say so and point the person to the app. Don't look for a way around it.
 
-- **Not offered to connected apps yet:** missions, dashboards, code sessions, calendar events, sending a voice message, starting or restarting an agent's browser, custom model endpoints, incoming GitHub and Sentry webhooks, an agent's proposals about its memory or independence, imports from other tools, and feedback to agentes.chat. More access doesn't add these.
+- **Not offered to connected apps yet:** missions, dashboards, code sessions, calendar events, sending a voice message, starting or restarting an agent's browser, custom model endpoints, incoming GitHub and Sentry webhooks, an agent's proposals about its memory or independence, the app's own Import page, and feedback to agentes.chat. More access doesn't add these. To move a setup here from another tool, use `import_summary`, `create_agent`, `wiki_import`, `skill_import` and `vault_import` instead.
 - **Kept for the person on purpose:** signing in, passwords and email; joining a call; taking over a browser or a screen; answering an agent's request for a secret; the wiki's Git sync; deleting an account or a workspace; creating a workspace; accepting an invitation; paying or changing plan; connected AI apps and personal tokens; public links to files; the consent pages of other services; and the settings of a self-hosted server.
 
 ## 9. More access, or less
 
 You can't raise your own level. That is deliberate, so don't try to work around it. When a request needs more:
 
-1. Say which action needs it, and that full access covers everything the person can do there, not only this one action.
-2. The person reconnects agentes.chat in Claude and picks the level on agentes.chat's own page. "Everything you can do" is full access.
+1. Say which action needs it, and that full access covers nearly everything the person can do there, not only this one action.
+2. The person reconnects agentes.chat in Claude and picks the level on agentes.chat's own page. "Everything you can do" is full access. Self-hosted servers older than 0.1.30 call it "Create and edit agents, routines and skills", and it covers little more than that.
 3. Do what they asked, and report it.
 4. If this was a one-time change, suggest going back to **Send**, or disconnecting under Settings > AI apps in agentes.chat.
 
-Being asked for one change isn't a reason to make others, even when your access allows them. Every change is recorded in the workspace's audit under the person's name with the name of the app.
+Being asked for one change isn't a reason to make others, even when your access allows them. Changes are recorded in the workspace's audit under the person's name, nearly always with the name of the app.
 
 An agent's own permissions are separate from yours. If an agent lacks access, `agent_access` changes that. Give the narrowest access that does the job: read before read and write, one repository before all.
 
@@ -320,16 +322,16 @@ Be clear about two limits. You answer only while a conversation like this one is
 - **If it is private, there are two ways.** They can keep it private and use Claude Code on a computer that already reaches it. Or they can open it with a public domain or Tailscale Funnel, which puts the sign-in page of the whole server on the internet. That is their decision, so explain it and don't push. The steps are in the server's `SELF_HOSTING.md`.
 - **Behind Cloudflare or another proxy**, bot checks must leave `/mcp`, `/api/oauth/` and `/.well-known/` alone.
 - **Without https**, signing in works only on the server's own computer. From another one, use a personal token in Claude Code.
-- **New enough.** The connector needs version 2026.11.02.5, and changing the workspace needs 2026.12.09.9. The same `/api/health` page shows the server's version. Updating makes new tools appear after they reconnect.
+- **New enough.** The same `/api/health` page shows the server's version. Every numbered release has the connector. Before 0.1.30 it can give tasks to agents, create and edit agents, routines, channels, skills and memories, and little else, so for the rest of section 8 the server needs 0.1.30 or newer. After an update, new tools appear once they reconnect. While the server restarts, its tools disappear for a few minutes, so wait and try again.
 
 Suggest **Read** for looking things up and **Send** for handing out tasks. Suggest full access only when they want you to change the workspace, because it lets you do nearly everything they can do there.
 
 **An agent of its own.** The person can create it in agentes.chat, and choose its AI under "Thinks with". That choice decides who gets an answer:
 
 - **An API key**: it answers everyone its audience allows, and each answer costs money.
-- **Somebody's Claude plan**: at first it answers only its owner and the plan's owner. A message from anyone else waits until the plan's owner or an administrator approves it. They can open the plan to more people in the AI account's permissions, or with `computers`, action `plan_permissions`. Before that, they should check that their Claude plan's terms allow sharing it.
+- **Somebody's Claude plan**: at first it answers only its owner and the plan's owner. A message from anyone else goes to another connected plan that may answer them, or else waits until the plan's owner or an administrator approves it. They can open the plan to more people in the AI account's permissions, or with `computers`, action `plan_permissions`. Before that, they should check that their Claude plan's terms allow sharing it.
 
-With full access you can create it with `create_agent`. Settle its name, job, channels, what waits for approval, and a monthly budget first.
+With full access you can create it with `create_agent`. Settle its name, job, channels, what waits for approval, and a monthly budget first. A plan runs on a connected computer. If the call is refused because the agent needs one, nothing was created: create the agent without `brain`, choose the computer with `agent_access`, action `computer_target` (ids are in `read_workspace`, `computers`), then set `brain` with `update_agent`.
 
 **An integration app.** In agentes.chat's settings, open Integrations (under Apps, or under Connectors and MCPs in older versions) and choose Connect an app. It can list its chosen channels, post and read messages, and only agents open to everyone answer it (one on somebody's plan doesn't, unless that plan is open to everyone too). Someone has to run the program behind it. Its token and webhook secret are shown once. They go in a secret store or an environment variable, never in a chat.
 
