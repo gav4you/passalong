@@ -1,7 +1,7 @@
 {
   "name": "passalong",
   "displayName": "Passalong for agentes.chat",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Helps Claude work well in an agentes.chat workspace you have connected: hand tasks to its AI agents, follow up, handle approvals safely, change settings and set up the connection. Unofficial.",
   "author": { "name": "Passalong maintainers" },
   "license": "MIT",
