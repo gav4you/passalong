@@ -30,7 +30,7 @@ Your access never exceeds the person's own. Within a level, their role in the wo
 | Address for Claude | `https://app.agentes.chat/mcp` | the server's own address followed by `/mcp` |
 | Version | the newest | what its owner last installed, so tools may be missing |
 | Who can open links | anyone with an account in the workspace | often only people on the same private network |
-| Invitations | sent by email | email may be off, and only `invite` and `join_approve` say so (`emailed`). Give the person every link that `invite` and `invite_batch` return, because each is shown once. `invite_resend` and `join_approve` return none, so the person copies it in agentes.chat, under Members |
+| Invitations | sent by email | email may be off, and only `invite` and `join_approve` say so (`emailed`). Give the person every link that `invite` and `invite_batch` return, because each is shown once. `invite_resend` and `join_approve` return none, so the person copies it in agentes.chat, under Settings > Members > Invitations |
 | Plan and payment | `billing_link` opens the billing page | usually no billing, so `billing_link` is refused |
 | Updates, backups, server settings | agentes.chat's team | whoever runs the server, outside this connector |
 
@@ -135,7 +135,7 @@ The same applies in the other direction. With full access, agentes.chat counts w
 | Amounts in `limits` | `read_workspace` shows billionths of a dollar and the action takes dollars, so divide by 1,000,000,000 first. Sent back as they are, they remove every limit in practice. |
 | `mailbox_edit` | `off_actions` and `ask_actions` replace the old lists. An empty one turns actions back on, or stops the asking. |
 | A task's `criteria` | Sending them clears the ticks. |
-| A routine's email or GitHub trigger | Send the whole trigger. Changing one filter drops the others, and it may then run on every message or pull request. If a GitHub trigger filters by author, comment author, path or number of runs, or lets forks in, leave the change to the person, because the tool can't send those filters back. |
+| A routine's email (also `millionsend_email`) or GitHub trigger | Send the whole trigger. Changing one filter drops the others, and it may then run on every message or pull request. If a GitHub trigger filters by author, comment author, path or number of runs, or lets forks in, leave the change to the person, because the tool can't send those filters back. |
 
 **Taking a built-in ability from an agent**, such as browsing (`browser:use`). Only `agent_access` with `connections` does this, and it replaces every grant the agent has. Build the call from `read_agent`:
 

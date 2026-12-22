@@ -12,8 +12,8 @@ FIELDS = set(
     """allow_tools approval_url approvals_level ask_actions audience_role_ids audience_user_ids base_version
     browser_sites can_decide can_message canceled channel_id channel_ids confirm confirm_name connection_ids
     deny_tools detail done existing expected_version failed fields idempotency_key is_member machine_id message_url
-    no_run off_actions own_actions person repeated scope still_running task_id thread_id untrusted_text user_ids
-    version waiting_approval waiting_input""".split()
+    millionsend_email no_run off_actions own_actions person repeated scope still_running task_id thread_id
+    untrusted_text user_ids version waiting_approval waiting_input""".split()
 )
 PRIVATE = {
     "an email address": r"[\w.+-]+@[\w-]+\.[a-z]{2,}",
