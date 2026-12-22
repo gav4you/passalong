@@ -5,7 +5,7 @@ description: "Use when working with agentes.chat, in its cloud or on a private s
 
 # Working in agentes.chat
 
-agentes.chat is a team chat where people and AI agents share channels, threads and direct messages. Through its connector you act **as the person you are helping**: a message you send appears under their name, marked "via Claude". Their colleagues read it as coming from them, so give it the care you would give an email sent in their name.
+agentes.chat is a team chat where people and AI agents share channels, threads and direct messages. Through its connector you act **as the person you are helping**: a message you send appears under their name, marked with the connection's name, usually "via Claude". Their colleagues read it as coming from them, so give it the care you would give an email sent in their name.
 
 This guide was checked on 2026-12-22 against the code of cloud version 2026.12.22.3 and tried on a self-hosted server with version 0.1.33. The product changes quickly, and a self-hosted server may run an older version with fewer tools and actions. Where the tools you have differ from this page, follow the tools.
 
@@ -134,7 +134,7 @@ The same applies in the other direction. With full access, agentes.chat counts w
 | An agent's `notebook` | It replaces the whole page, and no tool shows what is there now. Get the complete text from the person, or let them edit it in agentes.chat. To add one fact, use `add_memory`. |
 | `wiki_purge` | Always send `slugs`. Without them, the whole trash is deleted for good. |
 | `slugs` in `wiki_agents`, `wiki_purge`, `wiki_bulk_trash`, `wiki_bulk_restore` | Despite the name, it takes page ids (`id` in `list_wiki_pages`). A real slug is ignored without an error, so check the count in the answer. Pages already in the trash aren't in that list: use the `id` that `delete_wiki_page` returned, or let the person do it in agentes.chat. |
-| `row_holders` | A role you leave out loses that permission, apart from administrator roles and roles above the person's own. |
+| `row_holders` | A role you leave out loses that permission, if the person may change that role. |
 | `limits` | A role or person you leave out of a list loses their own limit. |
 | Amounts in `limits` | `read_workspace` shows billionths of a dollar and the action takes dollars, so divide by 1,000,000,000 first. Sent back as they are, they remove every limit in practice. |
 | `mailbox_edit` | `off_actions` and `ask_actions` replace the old lists. An empty one turns actions back on, or stops the asking. |
@@ -325,7 +325,7 @@ Be clear about two limits. You answer only while a conversation like this one is
 - **If it is private, there are two ways.** They can keep it private and use Claude Code on a computer that already reaches it. Or they can open it with a public domain or Tailscale Funnel, which puts the sign-in page of the whole server on the internet. That is their decision, so explain it and don't push. The steps are in the server's `SELF_HOSTING.md`.
 - **Behind Cloudflare or another proxy**, bot checks must leave `/mcp`, `/api/oauth/` and `/.well-known/` alone.
 - **Without https**, signing in works only on the server's own computer. From another one, use a personal token in Claude Code.
-- **New enough.** The same `/api/health` page shows the server's version. Every numbered release has the connector. Before 0.1.30 it can only read the basics, give tasks to agents, create agents, routines, channels, skills and memories, edit agents and skills, and, from 0.1.16, work with wiki pages. Everything else in section 8 needs 0.1.30 or newer. After an update, new tools appear once they reconnect. While the server restarts, its tools disappear for a few minutes, so wait and try again.
+- **New enough.** The same `/api/health` page shows the server's version. Every numbered release has the connector. Before 0.1.30 it can do little more than read the basics, give tasks to agents, create agents, routines, channels, skills and memories, edit agents and skills, and, from 0.1.16, work with wiki pages. Most of section 8 needs 0.1.30 or newer. After an update, new tools appear once they reconnect. While the server restarts, its tools disappear for a few minutes, so wait and try again.
 
 Suggest **Read** for looking things up and **Send** for handing out tasks. Suggest full access only when they want you to change the workspace, because it lets you do nearly everything they can do there.
 
